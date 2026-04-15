@@ -47,6 +47,14 @@ public class UserTrackingApiController {
             Double lng = coords.get("lng");
 
             userRepository.findByUsername(userDetails.getUsername()).ifPresent(user -> {
+                boolean isAdmin = user.getRoles().stream()
+                    .anyMatch(r -> r.getName().equalsIgnoreCase("ADMIN") || r.getName().equalsIgnoreCase("ROLE_ADMIN"));
+                
+                // Do not track Admin locations to save DB size and avoid showing admin on the map
+                if (isAdmin) {
+                    return;
+                }
+
                 UserLocationHistory history = UserLocationHistory.builder()
                         .user(user)
                         .latitude(lat)
@@ -99,7 +107,11 @@ public class UserTrackingApiController {
     @GetMapping("/tracked-users")
     @Transactional(readOnly = true)
     public ResponseEntity<List<Map<String, Object>>> getTrackedUsers() {
-        List<User> users = userRepository.findAll();
+        // Exclude admins from showing up on the map
+        List<User> users = userRepository.findAll().stream()
+            .filter(u -> u.getRoles().stream().noneMatch(r -> r.getName().equalsIgnoreCase("ADMIN") || r.getName().equalsIgnoreCase("ROLE_ADMIN")))
+            .collect(Collectors.toList());
+
         List<Map<String, Object>> result = new java.util.ArrayList<>();
         
         for (User user : users) {

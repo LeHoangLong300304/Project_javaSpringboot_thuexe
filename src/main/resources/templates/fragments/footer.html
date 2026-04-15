@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<div th:fragment="footer" class="bg-dark text-white text-center py-3 mt-4 position-relative">
+    <div class="container">
+        <p class="mb-0">&copy; 2026 MotoRental. All Rights Reserved.</p>
+    </div>
+
+    <!-- Chat Popup -->
+    <div sec:authorize="isAuthenticated() and !hasRole('ADMIN')" id="chat-popup" class="shadow-lg" style="display: none; position: fixed; bottom: 100px; right: 30px; width: 360px; height: 500px; border-radius: 12px; overflow: hidden; z-index: 9998; border: 1px solid rgba(0,0,0,0.15); background: var(--bg);">
+        <iframe src="/user/chat?popup=true" style="width: 100%; height: 100%; border: none; display: block;"></iframe>
+    </div>
+
+    <!-- Floating Chat Button -->
+    <a sec:authorize="isAuthenticated() and !hasRole('ADMIN')" 
+       href="javascript:void(0)" onclick="toggleChatPopup(event)" class="chat-bubble shadow">
+        <i class="fas fa-comment-dots"></i>
+        <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger shadow-sm"
+              id="floating-unread-badge" style="display:none; font-size:0.75rem; border: 2px solid white; transform: translate(70%, -20%) !important;">!</span>
+    </a>
+
+    <script sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+        function toggleChatPopup(e) {
+            if(e) e.preventDefault();
+            var popup = document.getElementById('chat-popup');
+            if (popup.style.display === 'none') {
+                popup.style.display = 'block';
+                // mark badge as read visually
+                var badge = document.getElementById('floating-unread-badge');
+                if(badge) {
+                    badge.style.display = 'none';
+                    badge.innerText = '0';
+                }
+            } else {
+                popup.style.display = 'none';
+            }
+        }
+    </script>
+
+    <style>
+        .chat-bubble {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #0084ff 0%, #006bce 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 9999;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .chat-bubble:hover {
+            transform: scale(1.1);
+            color: white;
+            box-shadow: 0 10px 20px rgba(0, 132, 255, 0.4);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div>
+</html>

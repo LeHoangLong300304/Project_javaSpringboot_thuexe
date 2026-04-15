@@ -100,9 +100,15 @@
                         <small>${v.licensePlate}</small><br>
                         <span class="badge bg-${statusStr === 'AVAILABLE' ? 'success' : (statusStr === 'RENTED' ? 'warning' : 'secondary')} status-badge">${v.status}</span>
                         ${v.primaryImageUrl || v.image ? `<img src="${v.primaryImageUrl || v.image}">` : ''}
+                        
+                        ${statusStr !== 'USER' ? `
                         <div class="mt-2 text-center">
-                            <a href="/admin/vehicles/edit/${v.id}" class="btn btn-sm btn-primary w-100">Chi tiết</a>
+                            <a href="/admin/vehicles/edit/${v.id}" class="btn btn-sm btn-primary w-100">Chi tiết xe</a>
+                        </div>` : `
+                        <div class="mt-2 text-center">
+                            <button class="btn btn-sm btn-info w-100 text-white" onclick="showUserRoute('${v.realId}', '${v.id}')">Xem Lịch Trình</button>
                         </div>
+                        `}
                     </div>
                 `;
 

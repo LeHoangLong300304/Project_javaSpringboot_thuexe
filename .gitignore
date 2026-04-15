@@ -14,7 +14,7 @@ target/
 .sts4-cache
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -32,11 +32,23 @@ build/
 ### VS Code ###
 .vscode/
 
-# Project exclude paths
-/src/main/resources/static/css/
-/src/main/resources/templates/fragments/
-application.properties
+### Sensitive config - DO NOT PUSH ###
+**/application.properties
+**/application-*.properties
+**/application.yml
+**/application-*.yml
 .env
+.env.*
+
+### Uploads & generated files ###
 uploads/
 /uploads/
-*.log
+/src/main/resources/static/uploads/
+
+### Logs ###
+*.log
+logs/
+
+### OS files ###
+.DS_Store
+Thumbs.db
