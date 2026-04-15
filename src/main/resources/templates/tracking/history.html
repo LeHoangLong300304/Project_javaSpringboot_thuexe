@@ -187,6 +187,57 @@
                 .setContent('Vị trí đã chọn')
                 .openOn(map);
         }
+
+        // ==========================================
+        // AUTO NAVIGATION - REAL-TIME TRACKING
+        // ==========================================
+        let liveMarker = null;
+        let livePolyline = null;
+
+        if ("geolocation" in navigator) {
+            navigator.geolocation.watchPosition(
+                function(pos) {
+                    const currentLat = pos.coords.latitude;
+                    const currentLng = pos.coords.longitude;
+                    const newLatLng = [currentLat, currentLng];
+
+                    if (!liveMarker) {
+                        // Lần đầu gps bật: Tạo marker chấm xanh dương xịn sò
+                        const pulseIcon = L.divIcon({
+                            className: 'custom-div-icon',
+                            html: '<div style="background-color: #007bff; width: 18px; height: 18px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 10px rgba(0,123,255,0.8);"></div>',
+                            iconSize: [22, 22],
+                            iconAnchor: [11, 11]
+                        });
+                        liveMarker = L.marker(newLatLng, {icon: pulseIcon}).addTo(map).bindPopup('<b>Bạn đang ở đây</b>');
+                        map.flyTo(newLatLng, 17, { animate: true, duration: 1.5 }); // Zoom sát vào
+
+                        // Bắt đầu nhả sợi dây màu đỏ nét đứt nối tiếp theo đường cũ
+                        let realtimePath = [];
+                        if (historyData && historyData.length > 0) {
+                             const lastP = historyData[historyData.length - 1];
+                             realtimePath.push([lastP.latitude, lastP.longitude]);
+                        }
+                        realtimePath.push(newLatLng);
+                        livePolyline = L.polyline(realtimePath, { color: '#ff3333', weight: 5, dashArray: '8, 8', opacity: 0.9 }).addTo(map);
+
+                    } else {
+                        // Từ giây thứ 2 trở đi: Di chuyển mượt mà
+                        liveMarker.setLatLng(newLatLng);
+                        livePolyline.addLatLng(newLatLng);
+                        // Cuộn khung bản đồ theo đuôi xe
+                        map.panTo(newLatLng, {animate: true, duration: 1}); 
+
+                        // Update list if needed (optional realtime visual list addition could go here)
+                    }
+                },
+                function(error) {
+                    console.warn("Live navigator error: ", error.message);
+                },
+                { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+            );
+        }
+
         /*]]>*/
     </script>
 

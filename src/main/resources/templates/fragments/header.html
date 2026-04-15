@@ -144,35 +144,53 @@
                 }
             }).catch(e => console.log('Lỗi API notifications:', e));
     }
-    function updateMyRealtimeLocation() {
-        if (!("geolocation" in navigator)) return;
-        navigator.geolocation.getCurrentPosition(function(position) {
-            const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
-            const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
-            
-            const headers = { 'Content-Type': 'application/json' };
-            if (csrfToken && csrfHeader) {
-                headers[csrfHeader] = csrfToken;
-            }
+    function sendLocation(lat, lng) {
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+        const headers = { 'Content-Type': 'application/json' };
+        if (csrfToken && csrfHeader) headers[csrfHeader] = csrfToken;
 
-            fetch('/api/tracking/update-location', {
-                method: 'POST',
-                headers: headers,
-                body: JSON.stringify({
-                    lat: position.coords.latitude,
-                    lng: position.coords.longitude
-                })
-            }).catch(e => console.error('Tracking update failed:', e));
+        fetch('/api/tracking/update-location', {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({ lat: lat, lng: lng })
+        }).catch(e => console.error('Tracking update failed:', e));
+    }
+
+    function startRealtimeTracking() {
+        if (!("geolocation" in navigator)) return;
+
+        // Gửi ngay lần đầu
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            sendLocation(pos.coords.latitude, pos.coords.longitude);
         });
+
+        // Theo dõi liên tục - cập nhật ngay khi có thay đổi vị trí
+        navigator.geolocation.watchPosition(
+            function(pos) {
+                sendLocation(pos.coords.latitude, pos.coords.longitude);
+            },
+            function(err) {
+                console.warn('GPS error:', err.message);
+                // Fallback: poll mỗi 10 giây nếu watchPosition thất bại
+                setInterval(function() {
+                    navigator.geolocation.getCurrentPosition(function(pos) {
+                        sendLocation(pos.coords.latitude, pos.coords.longitude);
+                    });
+                }, 10000);
+            },
+            {
+                enableHighAccuracy: true,  // Dùng GPS chính xác cao
+                maximumAge: 0,             // Không dùng cache
+                timeout: 10000             // Timeout 10 giây
+            }
+        );
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         checkUnreadMsgs();
         loadChatScripts();
-
-        // Update location every 30 seconds
-        updateMyRealtimeLocation();
-        setInterval(updateMyRealtimeLocation, 30000); 
+        startRealtimeTracking();
     });
 </script>
 </html>
